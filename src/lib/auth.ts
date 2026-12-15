@@ -3,7 +3,11 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import db from "@/db";
 import * as schema from "@/db/schema";
-import { sendEmail } from "./email";
+import {
+  sendChangeEmailConfirmation,
+  sendResetPasswordEmail,
+  sendVerificationEmail,
+} from "./email";
 import { passwordSchema } from "./validation";
 
 export const auth = betterAuth({
@@ -21,10 +25,10 @@ export const auth = betterAuth({
     enabled: true,
     // requireEmailVerification: true, // Only if you want to block login completely
     async sendResetPassword({ user, url }) {
-      await sendEmail({
+      await sendResetPasswordEmail({
         to: user.email,
-        subject: "Reset your password",
-        text: `Click the link to reset your password: ${url}`,
+        name: user.name,
+        url,
       });
     },
   },
@@ -32,10 +36,10 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     async sendVerificationEmail({ user, url }) {
-      await sendEmail({
+      await sendVerificationEmail({
         to: user.email,
-        subject: "Verify your email",
-        text: `Click the link to verify your email: ${url}`,
+        name: user.name,
+        url,
       });
     },
   },
@@ -43,10 +47,11 @@ export const auth = betterAuth({
     changeEmail: {
       enabled: true,
       async sendChangeEmailConfirmation({ user, newEmail, url }) {
-        await sendEmail({
+        await sendChangeEmailConfirmation({
           to: user.email,
-          subject: "Approve email change",
-          text: `Your email has been changed to ${newEmail}. Click the link to approve the change: ${url}`,
+          name: user.name,
+          newEmail,
+          url,
         });
       },
     },
